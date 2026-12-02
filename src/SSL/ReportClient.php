@@ -2,12 +2,12 @@
 
 namespace UKFast\SDK\SSL;
 
-use UKFast\SDK\Client;
+use UKFast\SDK\Client as BaseClient;
 use UKFast\SDK\Entities\ClientEntityInterface;
 use UKFast\SDK\SSL\Entities\Report;
 use UKFast\SDK\SSL\Entities\ReportCertificate;
 
-class ReportClient extends Client implements ClientEntityInterface
+class ReportClient extends BaseClient implements ClientEntityInterface
 {
     protected $basePath = 'ssl/';
 
