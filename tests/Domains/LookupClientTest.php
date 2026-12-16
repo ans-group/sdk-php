@@ -66,11 +66,11 @@ class LookupClientTest extends TestCase
     public function testLookupReturnsLookupEntity()
     {
         $data = [
-            'name' => 'ans.co.uk',
+            'name' => 'example.test',
             'status' => 'active',
             'registrar' => [
                 'name' => 'ANS Group Ltd',
-                'url' => 'https://www.ans.co.uk',
+                'url' => 'https://www.example.test',
                 'handle' => 'UKFAST',
                 'status' => [],
             ],
@@ -81,8 +81,8 @@ class LookupClientTest extends TestCase
                 'status' => [],
             ],
             'nameservers' => [
-                ['host' => 'mitchell.ns.cloudflare.com.', 'ip' => null],
-                ['host' => 'samara.ns.cloudflare.com.', 'ip' => null],
+                ['host' => 'ns1.example.net.', 'ip' => null],
+                ['host' => 'ns2.example.net.', 'ip' => null],
             ],
             'created_at' => '1995-07-12T00:37:56+00:00',
             'updated_at' => '2025-03-25T13:26:00+00:00',
@@ -99,17 +99,17 @@ class LookupClientTest extends TestCase
 
         $client = new LookupClient(new Guzzle(['handler' => $handler]));
 
-        $result = $client->getRecord('http://ans.co.uk/');
+        $result = $client->getRecord('http://example.test/');
 
-        $this->assertEquals('v2/lookup/ans.co.uk', (string) $container[0]['request']->getUri());
+        $this->assertEquals('v2/lookup/example.test', (string) $container[0]['request']->getUri());
 
         $this->assertInstanceOf(Lookup::class, $result);
-        $this->assertEquals('ans.co.uk', $result->name);
+        $this->assertEquals('example.test', $result->name);
         $this->assertEquals('active', $result->status);
 
         $this->assertInstanceOf(LookupRegistrar::class, $result->registrar);
         $this->assertEquals('ANS Group Ltd', $result->registrar->name);
-        $this->assertEquals('https://www.ans.co.uk', $result->registrar->url);
+        $this->assertEquals('https://www.example.test', $result->registrar->url);
         $this->assertEquals('UKFAST', $result->registrar->handle);
         $this->assertEquals([], $result->registrar->status);
 
@@ -121,9 +121,9 @@ class LookupClientTest extends TestCase
 
         $this->assertCount(2, $result->nameservers);
         $this->assertInstanceOf(LookupNameserver::class, $result->nameservers[0]);
-        $this->assertEquals('mitchell.ns.cloudflare.com.', $result->nameservers[0]->host);
+        $this->assertEquals('ns1.example.net.', $result->nameservers[0]->host);
         $this->assertNull($result->nameservers[0]->ip);
-        $this->assertEquals('samara.ns.cloudflare.com.', $result->nameservers[1]->host);
+        $this->assertEquals('ns2.example.net.', $result->nameservers[1]->host);
         $this->assertNull($result->nameservers[1]->ip);
 
         $this->assertInstanceOf(\DateTime::class, $result->createdAt);

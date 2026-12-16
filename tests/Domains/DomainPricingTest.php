@@ -12,7 +12,7 @@ class DomainPricingTest extends TestCase
     public function testAvailabilityReadsTheTierAndPerTermPrices()
     {
         $availability = new DomainAvailability((object) [
-            'domain' => 'dadflix.online',
+            'domain' => 'example.test',
             'available' => true,
             'tier' => 'standard',
             'terms' => [
