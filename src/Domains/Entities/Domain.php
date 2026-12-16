@@ -2,12 +2,16 @@
 
 namespace UKFast\SDK\Domains\Entities;
 
-class Domain
+use UKFast\SDK\Entity;
+
+/**
+ * @property int|null $clientId
+ */
+class Domain extends Entity implements \JsonSerializable
 {
     public $name;
     public $status;
 
-    public $clientId;
     public $clientName;
     public $registrar;
 
@@ -29,6 +33,8 @@ class Domain
      */
     public function __construct($item = null)
     {
+        parent::__construct();
+
         if (empty($item)) {
             return;
         }
@@ -75,5 +81,26 @@ class Domain
         if (isset($item->updated_at)) {
             $this->updatedAt = $item->updated_at;
         }
+
+        $this->syncOriginalAttributes();
+    }
+
+    /**
+     * @return Domain
+     */
+    public function copy()
+    {
+        return clone $this;
+    }
+
+    /**
+     * @return array
+     */
+    public function jsonSerialize()
+    {
+        $properties = get_object_vars($this);
+        unset($properties['attributes'], $properties['originalAttributes'], $properties['dates']);
+
+        return array_merge($properties, ['clientId' => $this->clientId], $this->all());
     }
 }

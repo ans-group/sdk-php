@@ -59,8 +59,9 @@ class DomainClient extends BaseClient
     }
 
     /**
-     * Updates a Domain. Only auto-renew and the client are sent, and only
-     * when set; with nothing to send, no request is made.
+     * Updates a Domain. Auto-renew is sent when set; client ID is sent when
+     * changed, including null to clear the assignment. With nothing to send,
+     * no request is made. Clearing requires a compatible API version.
      *
      * @param Domain $domain
      * @return bool
@@ -74,8 +75,9 @@ class DomainClient extends BaseClient
             $data['renewal'] = ['auto' => $domain->autoRenew];
         }
 
-        if (!is_null($domain->clientId)) {
-            $data['client'] = ['id' => $domain->clientId];
+        $dirty = $domain->getDirty();
+        if (array_key_exists('clientId', $dirty)) {
+            $data['client'] = ['id' => $dirty['clientId']];
         }
 
         if (empty($data)) {
@@ -83,21 +85,7 @@ class DomainClient extends BaseClient
         }
 
         $this->patch("v2/domains/{$domain->name}", json_encode($data));
-
-        return true;
-    }
-
-    /**
-     * Clears a Domain's client assignment without changing other settings.
-     * Requires an API version that supports a null client ID.
-     *
-     * @param string $name
-     * @return bool
-     * @throws \GuzzleHttp\Exception\GuzzleException
-     */
-    public function clearClientAssignment($name)
-    {
-        $this->patch("v2/domains/$name", json_encode(['client' => ['id' => null]]));
+        $domain->syncOriginalAttributes();
 
         return true;
     }

@@ -149,17 +149,119 @@ class DomainClientTest extends TestCase
         );
     }
 
-    public function testClearClientAssignmentSendsOnlyANullClientId()
+    public function testUpdateClearsAnExistingClientWhenSetToNull()
     {
         $client = $this->client([new Response(200)]);
+        $domain = new Domain(json_decode(json_encode($this->domainData())));
+        $domain->clientId = null;
+        $domain->autoRenew = null;
 
-        $this->assertTrue($client->clearClientAssignment('example.test'));
+        $this->assertTrue($client->update($domain));
         $this->assertEquals('PATCH', $this->lastRequest()->getMethod());
         $this->assertEquals('v2/domains/example.test', (string) $this->lastRequest()->getUri());
         $this->assertSame(
             ['client' => ['id' => null]],
             json_decode((string) $this->lastRequest()->getBody(), true)
         );
+    }
+
+    public function testUpdateOmitsAnUnchangedClientOnAFetchedDomain()
+    {
+        $client = $this->client([new Response(200)]);
+        $domain = new Domain(json_decode(json_encode($this->domainData())));
+        $domain->autoRenew = false;
+
+        $this->assertTrue($client->update($domain));
+        $this->assertSame(
+            ['renewal' => ['auto' => false]],
+            json_decode((string) $this->lastRequest()->getBody(), true)
+        );
+    }
+
+    public function testUpdateCanExplicitlyClearClientOnANewDomain()
+    {
+        $client = $this->client([new Response(200)]);
+        $domain = new Domain();
+        $domain->name = 'example.test';
+        $domain->clientId = null;
+
+        $this->assertTrue($client->update($domain));
+        $this->assertSame(
+            ['client' => ['id' => null]],
+            json_decode((string) $this->lastRequest()->getBody(), true)
+        );
+    }
+
+    public function testUpdateTracksClientChangesAfterASuccessfulUpdate()
+    {
+        $client = $this->client([new Response(200), new Response(200)]);
+        $domain = new Domain((object) ['name' => 'example.test', 'client' => (object) ['id' => null]]);
+        $domain->clientId = 1234;
+        $this->assertTrue($client->update($domain));
+        $this->assertSame(['client' => ['id' => 1234]], json_decode((string) $this->lastRequest()->getBody(), true));
+
+        $domain->clientId = null;
+        $this->assertTrue($client->update($domain));
+        $this->assertSame(['client' => ['id' => null]], json_decode((string) $this->lastRequest()->getBody(), true));
+    }
+
+    public function testFailedUpdateKeepsTheClientChangeDirty()
+    {
+        $client = $this->client([new Response(422, [], '{}'), new Response(200)]);
+        $domain = new Domain();
+        $domain->name = 'example.test';
+        $domain->clientId = null;
+
+        try {
+            $client->update($domain);
+            $this->fail('The failed update should throw an exception.');
+        } catch (\UKFast\SDK\Exception\ValidationException $exception) {
+            $this->assertSame(422, $exception->getResponse()->getStatusCode());
+        }
+
+        $this->assertTrue($client->update($domain));
+        $this->assertSame(['client' => ['id' => null]], json_decode((string) $this->lastRequest()->getBody(), true));
+    }
+
+    public function testUpdateOmitsClientWhenChangedBackToItsOriginalValue()
+    {
+        $client = $this->client([new Response(200)]);
+        $domain = new Domain(json_decode(json_encode($this->domainData())));
+        $domain->clientId = null;
+        $domain->clientId = 1234;
+        $domain->autoRenew = false;
+
+        $this->assertTrue($client->update($domain));
+        $this->assertSame(
+            ['renewal' => ['auto' => false]],
+            json_decode((string) $this->lastRequest()->getBody(), true)
+        );
+    }
+
+    public function testCopiedDomainRetainsItsPropertiesAndClientChanges()
+    {
+        $domain = new Domain(json_decode(json_encode($this->domainData())));
+        $domain->clientId = null;
+        $copy = $domain->copy();
+
+        $this->assertSame('example.test', $copy->name);
+        $this->assertSame(['clientId' => null], $copy->getDirty());
+        $this->assertNull($copy->clientId);
+    }
+
+    public function testDomainJsonIncludesClientIdAndPublicProperties()
+    {
+        $domain = new Domain(json_decode(json_encode($this->domainData())));
+        $serialized = json_decode(json_encode($domain), true);
+
+        $this->assertSame(1234, $serialized['clientId']);
+        $this->assertSame('example.test', $serialized['name']);
+        $this->assertArrayNotHasKey('attributes', $serialized);
+
+        $domain->clientId = null;
+        $serialized = json_decode(json_encode($domain), true);
+        $this->assertArrayHasKey('clientId', $serialized);
+        $this->assertNull($serialized['clientId']);
     }
 
     public function testDeleteByNameDeletesTheV2Domain()
