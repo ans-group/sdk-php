@@ -219,11 +219,13 @@ class DomainClient extends BaseClient
     }
 
     /**
-     * Updates a Domains Registrant at the registry. The registrant's name
-     * can't be changed this way, so it isn't sent. A null field is sent as
-     * null, which clears it (e.g. a trading name or phone number). The API
-     * requires the contact and address, so a registrant without either
-     * leaves it out and gets the API's validation error.
+     * Updates a Domains Registrant at the registry. The registrant's name is
+     * sent only if changed since the entity was created or last synced.
+     * The API validates whether the registrar permits the change and whether
+     * a null name is valid. Other null fields are sent as null to clear them
+     * (e.g. a trading name or phone number). The API requires the contact and
+     * address, so a registrant without either leaves it out and gets the
+     * API's validation error.
      *
      * @param string $name
      * @param DomainRegistrant $registrant
@@ -243,6 +245,11 @@ class DomainClient extends BaseClient
                 'trading_as' => $company ? $company->tradingAs : null,
             ],
         ];
+
+        $dirty = $registrant->getDirty();
+        if (array_key_exists('name', $dirty)) {
+            $data['name'] = $dirty['name'];
+        }
 
         if ($contact) {
             $data['contact'] = [

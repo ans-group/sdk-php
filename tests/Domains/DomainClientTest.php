@@ -233,7 +233,7 @@ class DomainClientTest extends TestCase
         $this->assertNull($registrant->address->line2);
     }
 
-    public function testUpdateRegistrantSendsEveryFieldButTheName()
+    public function testUpdateRegistrantOmitsAnUnchangedName()
     {
         $client = $this->client([
             new Response(200, [], json_encode(['data' => ['id' => 'example.co.uk'], 'meta' => []])),
@@ -287,6 +287,35 @@ class DomainClientTest extends TestCase
             'type' => 'IND',
             'company' => ['number' => null, 'trading_as' => null],
         ], json_decode((string) $this->lastRequest()->getBody(), true));
+    }
+
+    public function testUpdateRegistrantSendsAChangedRegistrantName()
+    {
+        $client = $this->client([new Response(200)]);
+        $registrant = new DomainRegistrant([
+            'name' => 'Old Example Ltd',
+            'contact' => new DomainRegistrantContact(['name' => 'Jane Smith']),
+        ]);
+        $registrant->name = 'Example Ltd';
+
+        $this->assertTrue($client->updateRegistrant('example.com', $registrant));
+
+        $body = json_decode((string) $this->lastRequest()->getBody(), true);
+        $this->assertSame('Example Ltd', $body['name']);
+        $this->assertSame('Jane Smith', $body['contact']['name']);
+    }
+
+    public function testUpdateRegistrantCanExplicitlySendANullName()
+    {
+        $client = $this->client([new Response(200)]);
+
+        $registrant = new DomainRegistrant(['name' => 'Example Ltd']);
+        $registrant->name = null;
+        $client->updateRegistrant('example.com', $registrant);
+
+        $body = json_decode((string) $this->lastRequest()->getBody(), true);
+        $this->assertArrayHasKey('name', $body);
+        $this->assertNull($body['name']);
     }
 
     public function testUpdateWhoisPrivacySendsOnlyThePrivacySetting()
