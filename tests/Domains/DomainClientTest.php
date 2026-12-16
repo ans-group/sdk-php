@@ -48,9 +48,9 @@ class DomainClientTest extends TestCase
     private function domainData()
     {
         return [
-            'name' => 'edgeley.community',
+            'name' => 'example.test',
             'registrar' => ['name' => 'Tucows'],
-            'client' => ['id' => 8566, 'name' => 'Edgeley Community Association'],
+            'client' => ['id' => 1234, 'name' => 'Example Client'],
             'registration' => ['date' => '2022-11-25', 'status' => 'Registered until expiry date'],
             'renewal' => ['date' => '2027-11-25', 'auto' => true],
             'transfer' => ['locked' => false],
@@ -67,16 +67,16 @@ class DomainClientTest extends TestCase
             new Response(200, [], json_encode(['data' => $this->domainData(), 'meta' => []])),
         ]);
 
-        $domain = $client->getByName('edgeley.community');
+        $domain = $client->getByName('example.test');
 
         $this->assertEquals('GET', $this->lastRequest()->getMethod());
-        $this->assertEquals('v2/domains/edgeley.community', (string) $this->lastRequest()->getUri());
+        $this->assertEquals('v2/domains/example.test', (string) $this->lastRequest()->getUri());
         $this->assertInstanceOf(Domain::class, $domain);
 
         // The properties a v1 domain had, with the same values v1 gives.
-        $this->assertEquals('edgeley.community', $domain->name);
+        $this->assertEquals('example.test', $domain->name);
         $this->assertEquals('Registered until expiry date', $domain->status);
-        $this->assertEquals(8566, $domain->clientId);
+        $this->assertEquals(1234, $domain->clientId);
         $this->assertEquals('Tucows', $domain->registrar);
         $this->assertEquals('2022-11-25', $domain->registeredAt);
         $this->assertEquals('2027-11-25', $domain->renewalAt);
@@ -88,7 +88,7 @@ class DomainClientTest extends TestCase
         $this->assertEquals('2026-09-26T19:39:39+01:00', $domain->updatedAt);
 
         // Only in v2.
-        $this->assertEquals('Edgeley Community Association', $domain->clientName);
+        $this->assertEquals('Example Client', $domain->clientName);
         $this->assertEquals('2027-11-25', $domain->expiresAt);
         $this->assertFalse($domain->transferLocked);
         $this->assertEquals('2022-11-25T12:00:00+00:00', $domain->createdAt);
@@ -114,17 +114,17 @@ class DomainClientTest extends TestCase
     public function testUpdateSendsOnlyAutoRenew()
     {
         $client = $this->client([
-            new Response(200, [], json_encode(['data' => ['id' => 'edgeley.community'], 'meta' => []])),
+            new Response(200, [], json_encode(['data' => ['id' => 'example.test'], 'meta' => []])),
         ]);
 
         $domain = new Domain();
-        $domain->name = 'edgeley.community';
+        $domain->name = 'example.test';
         $domain->autoRenew = false;
         $domain->whoisPrivacy = false;
 
         $this->assertTrue($client->update($domain));
         $this->assertEquals('PATCH', $this->lastRequest()->getMethod());
-        $this->assertEquals('v2/domains/edgeley.community', (string) $this->lastRequest()->getUri());
+        $this->assertEquals('v2/domains/example.test', (string) $this->lastRequest()->getUri());
         $this->assertEquals(
             ['renewal' => ['auto' => false]],
             json_decode((string) $this->lastRequest()->getBody(), true)
@@ -134,17 +134,17 @@ class DomainClientTest extends TestCase
     public function testUpdateSendsTheClientWhenSet()
     {
         $client = $this->client([
-            new Response(200, [], json_encode(['data' => ['id' => 'edgeley.community'], 'meta' => []])),
+            new Response(200, [], json_encode(['data' => ['id' => 'example.test'], 'meta' => []])),
         ]);
 
         $domain = new Domain();
-        $domain->name = 'edgeley.community';
-        $domain->clientId = 8566;
+        $domain->name = 'example.test';
+        $domain->clientId = 1234;
 
         $this->assertTrue($client->update($domain));
         $this->assertEquals('PATCH', $this->lastRequest()->getMethod());
         $this->assertEquals(
-            ['client' => ['id' => 8566]],
+            ['client' => ['id' => 1234]],
             json_decode((string) $this->lastRequest()->getBody(), true)
         );
     }
@@ -153,9 +153,9 @@ class DomainClientTest extends TestCase
     {
         $client = $this->client([new Response(200)]);
 
-        $this->assertTrue($client->clearClientAssignment('edgeley.community'));
+        $this->assertTrue($client->clearClientAssignment('example.test'));
         $this->assertEquals('PATCH', $this->lastRequest()->getMethod());
-        $this->assertEquals('v2/domains/edgeley.community', (string) $this->lastRequest()->getUri());
+        $this->assertEquals('v2/domains/example.test', (string) $this->lastRequest()->getUri());
         $this->assertSame(
             ['client' => ['id' => null]],
             json_decode((string) $this->lastRequest()->getBody(), true)
@@ -166,9 +166,9 @@ class DomainClientTest extends TestCase
     {
         $client = $this->client([new Response(204)]);
 
-        $this->assertTrue($client->deleteByName('edgeley.community'));
+        $this->assertTrue($client->deleteByName('example.test'));
         $this->assertEquals('DELETE', $this->lastRequest()->getMethod());
-        $this->assertEquals('v2/domains/edgeley.community', (string) $this->lastRequest()->getUri());
+        $this->assertEquals('v2/domains/example.test', (string) $this->lastRequest()->getUri());
     }
 
     public function testGetNameserversByNameReadsV2Nameservers()
@@ -176,37 +176,37 @@ class DomainClientTest extends TestCase
         $client = $this->client([
             new Response(200, [], json_encode([
                 'data' => [
-                    ['host' => 'ns0.ukfast.net', 'ip' => null],
-                    ['host' => 'ns1.ukfast.net', 'ip' => null],
+                    ['host' => 'ns1.example.net', 'ip' => null],
+                    ['host' => 'ns2.example.net', 'ip' => null],
                 ],
                 'meta' => [],
             ])),
         ]);
 
-        $nameservers = $client->getNameserversByName('edgeley.community');
+        $nameservers = $client->getNameserversByName('example.test');
 
-        $this->assertEquals('v2/domains/edgeley.community/nameservers', (string) $this->lastRequest()->getUri());
+        $this->assertEquals('v2/domains/example.test/nameservers', (string) $this->lastRequest()->getUri());
         $this->assertCount(2, $nameservers);
         $this->assertInstanceOf(Nameserver::class, $nameservers[0]);
-        $this->assertEquals('ns0.ukfast.net', $nameservers[0]->host);
+        $this->assertEquals('ns1.example.net', $nameservers[0]->host);
         $this->assertNull($nameservers[0]->ip);
     }
 
     public function testUpdateNameserversReplacesTheWholeList()
     {
         $client = $this->client([
-            new Response(200, [], json_encode(['data' => ['id' => 'example.co.uk'], 'meta' => []])),
+            new Response(200, [], json_encode(['data' => ['id' => 'example.test'], 'meta' => []])),
         ]);
 
-        $this->assertTrue($client->updateNameservers('example.co.uk', [
-            new Nameserver((object) ['host' => 'ns1.example.co.uk', 'ip' => '203.0.113.10']),
+        $this->assertTrue($client->updateNameservers('example.test', [
+            new Nameserver((object) ['host' => 'ns1.example.test', 'ip' => '203.0.113.10']),
             new Nameserver((object) ['host' => 'ns2.example.net']),
         ]));
 
         $this->assertEquals('PUT', $this->lastRequest()->getMethod());
-        $this->assertEquals('v2/domains/example.co.uk/nameservers', (string) $this->lastRequest()->getUri());
+        $this->assertEquals('v2/domains/example.test/nameservers', (string) $this->lastRequest()->getUri());
         $this->assertEquals([
-            ['host' => 'ns1.example.co.uk', 'ip' => '203.0.113.10'],
+            ['host' => 'ns1.example.test', 'ip' => '203.0.113.10'],
             ['host' => 'ns2.example.net', 'ip' => null],
         ], json_decode((string) $this->lastRequest()->getBody(), true));
     }
@@ -219,7 +219,7 @@ class DomainClientTest extends TestCase
                     'name' => 'Example Ltd',
                     'type' => 'LTD',
                     'company' => ['number' => '01234567', 'trading_as' => 'Example'],
-                    'contact' => ['name' => 'Jane Smith', 'email' => 'jane@example.co.uk', 'phone' => '+44.1234567890'],
+                    'contact' => ['name' => 'Jane Smith', 'email' => 'jane@example.test', 'phone' => '+44.1234567890'],
                     'address' => [
                         'line1' => '1 High Street',
                         'line2' => null,
@@ -233,15 +233,15 @@ class DomainClientTest extends TestCase
             ])),
         ]);
 
-        $registrant = $client->getRegistrantByName('example.co.uk');
+        $registrant = $client->getRegistrantByName('example.test');
 
-        $this->assertEquals('v2/domains/example.co.uk/registrant', (string) $this->lastRequest()->getUri());
+        $this->assertEquals('v2/domains/example.test/registrant', (string) $this->lastRequest()->getUri());
         $this->assertInstanceOf(DomainRegistrant::class, $registrant);
         $this->assertEquals('Example Ltd', $registrant->name);
         $this->assertEquals('LTD', $registrant->type);
         $this->assertEquals('01234567', $registrant->company->number);
         $this->assertEquals('Example', $registrant->company->tradingAs);
-        $this->assertEquals('jane@example.co.uk', $registrant->contact->email);
+        $this->assertEquals('jane@example.test', $registrant->contact->email);
         $this->assertEquals('SK1 1AA', $registrant->address->postcode);
         $this->assertNull($registrant->address->line2);
     }
@@ -249,7 +249,7 @@ class DomainClientTest extends TestCase
     public function testUpdateRegistrantOmitsAnUnchangedName()
     {
         $client = $this->client([
-            new Response(200, [], json_encode(['data' => ['id' => 'example.co.uk'], 'meta' => []])),
+            new Response(200, [], json_encode(['data' => ['id' => 'example.test'], 'meta' => []])),
         ]);
 
         $registrant = new DomainRegistrant([
@@ -258,7 +258,7 @@ class DomainClientTest extends TestCase
             'company' => new DomainRegistrantCompany(['number' => '01234567', 'tradingAs' => null]),
             'contact' => new DomainRegistrantContact([
                 'name' => 'Jane Smith',
-                'email' => 'jane@example.co.uk',
+                'email' => 'jane@example.test',
                 'phone' => '+44.1234567890',
             ]),
             'address' => new DomainRegistrantAddress([
@@ -270,13 +270,13 @@ class DomainClientTest extends TestCase
             ]),
         ]);
 
-        $this->assertTrue($client->updateRegistrant('example.co.uk', $registrant));
+        $this->assertTrue($client->updateRegistrant('example.test', $registrant));
         $this->assertEquals('PUT', $this->lastRequest()->getMethod());
-        $this->assertEquals('v2/domains/example.co.uk/registrant', (string) $this->lastRequest()->getUri());
+        $this->assertEquals('v2/domains/example.test/registrant', (string) $this->lastRequest()->getUri());
         $this->assertSame([
             'type' => 'LTD',
             'company' => ['number' => '01234567', 'trading_as' => null],
-            'contact' => ['name' => 'Jane Smith', 'email' => 'jane@example.co.uk', 'phone' => '+44.1234567890'],
+            'contact' => ['name' => 'Jane Smith', 'email' => 'jane@example.test', 'phone' => '+44.1234567890'],
             'address' => [
                 'line1' => '1 High Street',
                 'line2' => null,
@@ -291,10 +291,10 @@ class DomainClientTest extends TestCase
     public function testUpdateRegistrantLeavesOutAMissingContactOrAddress()
     {
         $client = $this->client([
-            new Response(200, [], json_encode(['data' => ['id' => 'example.co.uk'], 'meta' => []])),
+            new Response(200, [], json_encode(['data' => ['id' => 'example.test'], 'meta' => []])),
         ]);
 
-        $client->updateRegistrant('example.co.uk', new DomainRegistrant(['type' => 'IND']));
+        $client->updateRegistrant('example.test', new DomainRegistrant(['type' => 'IND']));
 
         $this->assertSame([
             'type' => 'IND',
@@ -334,19 +334,19 @@ class DomainClientTest extends TestCase
     public function testUpdateWhoisPrivacySendsOnlyThePrivacySetting()
     {
         $client = $this->client([
-            new Response(200, [], json_encode(['data' => ['id' => 'edgeley.community'], 'meta' => []])),
-            new Response(200, [], json_encode(['data' => ['id' => 'edgeley.community'], 'meta' => []])),
+            new Response(200, [], json_encode(['data' => ['id' => 'example.test'], 'meta' => []])),
+            new Response(200, [], json_encode(['data' => ['id' => 'example.test'], 'meta' => []])),
         ]);
 
-        $this->assertTrue($client->updateWhoisPrivacy('edgeley.community', true));
+        $this->assertTrue($client->updateWhoisPrivacy('example.test', true));
         $this->assertEquals('PATCH', $this->lastRequest()->getMethod());
-        $this->assertEquals('v2/domains/edgeley.community', (string) $this->lastRequest()->getUri());
+        $this->assertEquals('v2/domains/example.test', (string) $this->lastRequest()->getUri());
         $this->assertSame(
             '{"registrant":{"privacy":true}}',
             (string) $this->lastRequest()->getBody()
         );
 
-        $this->assertTrue($client->updateWhoisPrivacy('edgeley.community', false));
+        $this->assertTrue($client->updateWhoisPrivacy('example.test', false));
         $this->assertSame(
             '{"registrant":{"privacy":false}}',
             (string) $this->lastRequest()->getBody()
@@ -356,12 +356,12 @@ class DomainClientTest extends TestCase
     public function testUpdateWhoisPrivacySendsTheQuotedPriceWhenGiven()
     {
         $client = $this->client([
-            new Response(200, [], json_encode(['data' => ['id' => 'edgeley.community'], 'meta' => []])),
+            new Response(200, [], json_encode(['data' => ['id' => 'example.test'], 'meta' => []])),
         ]);
 
-        $this->assertTrue($client->updateWhoisPrivacy('edgeley.community', true, '6.50'));
+        $this->assertTrue($client->updateWhoisPrivacy('example.test', true, '6.50'));
         $this->assertEquals('PATCH', $this->lastRequest()->getMethod());
-        $this->assertEquals('v2/domains/edgeley.community', (string) $this->lastRequest()->getUri());
+        $this->assertEquals('v2/domains/example.test', (string) $this->lastRequest()->getUri());
         $this->assertSame(
             '{"registrant":{"privacy":true,"privacy_price":"6.50"}}',
             (string) $this->lastRequest()->getBody()
@@ -377,10 +377,10 @@ class DomainClientTest extends TestCase
             ])),
         ]);
 
-        $quote = $client->getPrivacyQuote('edgeley.community');
+        $quote = $client->getPrivacyQuote('example.test');
 
         $this->assertEquals('GET', $this->lastRequest()->getMethod());
-        $this->assertEquals('v2/domains/edgeley.community/privacy', (string) $this->lastRequest()->getUri());
+        $this->assertEquals('v2/domains/example.test/privacy', (string) $this->lastRequest()->getUri());
         $this->assertInstanceOf(DomainPrivacyQuote::class, $quote);
         $this->assertTrue($quote->available);
         $this->assertSame('6.50', $quote->price);
@@ -397,7 +397,7 @@ class DomainClientTest extends TestCase
             ])),
         ]);
 
-        $quote = $client->getPrivacyQuote('edgeley.community');
+        $quote = $client->getPrivacyQuote('example.test');
 
         $this->assertTrue($quote->available);
         $this->assertSame('0.00', $quote->price);
@@ -413,7 +413,7 @@ class DomainClientTest extends TestCase
             ])),
         ]);
 
-        $quote = $client->getPrivacyQuote('edgeley.community');
+        $quote = $client->getPrivacyQuote('example.test');
 
         $this->assertSame('0.00', $quote->price);
         $this->assertInstanceOf(\DateTime::class, $quote->paidUntil);
@@ -429,7 +429,7 @@ class DomainClientTest extends TestCase
             ])),
         ]);
 
-        $quote = $client->getPrivacyQuote('edgeley.community');
+        $quote = $client->getPrivacyQuote('example.test');
 
         $this->assertFalse($quote->available);
         $this->assertNull($quote->price);
@@ -441,7 +441,7 @@ class DomainClientTest extends TestCase
         $client = $this->client([]);
 
         $domain = new Domain();
-        $domain->name = 'edgeley.community';
+        $domain->name = 'example.test';
 
         $this->assertTrue($client->update($domain));
         $this->assertCount(0, $this->history);

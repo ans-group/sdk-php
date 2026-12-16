@@ -45,8 +45,8 @@ class SettingsClientTest extends TestCase
             new Response(200, [], json_encode([
                 'data' => [
                     'registration' => [
-                        'nameserver_one' => 'ns0.ukfast.net',
-                        'nameserver_two' => 'ns1.ukfast.net',
+                        'nameserver_one' => 'ns1.example.net',
+                        'nameserver_two' => 'ns2.example.net',
                         'nameserver_three' => null,
                     ],
                     'renewal' => ['auto' => true, 'auto_term' => 1],
@@ -60,8 +60,8 @@ class SettingsClientTest extends TestCase
         $this->assertEquals('GET', $this->lastRequest()->getMethod());
         $this->assertEquals('v2/settings', (string) $this->lastRequest()->getUri());
         $this->assertInstanceOf(Settings::class, $settings);
-        $this->assertEquals('ns0.ukfast.net', $settings->nameserverOne);
-        $this->assertEquals('ns1.ukfast.net', $settings->nameserverTwo);
+        $this->assertEquals('ns1.example.net', $settings->nameserverOne);
+        $this->assertEquals('ns2.example.net', $settings->nameserverTwo);
         $this->assertNull($settings->nameserverThree);
         $this->assertTrue($settings->autoRenew);
         $this->assertEquals(1, $settings->autoRenewTerm);
@@ -72,8 +72,8 @@ class SettingsClientTest extends TestCase
         $client = $this->client([new Response(200, [], json_encode(['data' => [], 'meta' => []]))]);
 
         $this->assertTrue($client->update(new Settings([
-            'nameserverOne' => 'ns0.ukfast.net',
-            'nameserverTwo' => 'ns1.ukfast.net',
+            'nameserverOne' => 'ns1.example.net',
+            'nameserverTwo' => 'ns2.example.net',
             'nameserverThree' => null,
             'autoRenew' => false,
             'autoRenewTerm' => 2,
@@ -83,8 +83,8 @@ class SettingsClientTest extends TestCase
         $this->assertEquals('v2/settings', (string) $this->lastRequest()->getUri());
         $this->assertSame([
             'registration' => [
-                'nameserver_one' => 'ns0.ukfast.net',
-                'nameserver_two' => 'ns1.ukfast.net',
+                'nameserver_one' => 'ns1.example.net',
+                'nameserver_two' => 'ns2.example.net',
                 'nameserver_three' => null,
             ],
             'renewal' => ['auto' => false, 'auto_term' => 2],

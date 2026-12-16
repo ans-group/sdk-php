@@ -71,7 +71,7 @@ class DomainRegistrationClientTest extends TestCase
     public function testCheckAvailabilityReturnsDomainAvailabilityEntity()
     {
         $data = [
-            'domain' => 'amazon.co.uk',
+            'domain' => 'example.test',
             'available' => false,
             'terms' => [
                 ['period' => 1, 'price' => '6.30'],
@@ -84,10 +84,10 @@ class DomainRegistrationClientTest extends TestCase
         ]);
         $client = new DomainRegistrationClient(new Guzzle(['handler' => HandlerStack::create($mock)]));
 
-        $result = $client->checkAvailability('amazon.co.uk');
+        $result = $client->checkAvailability('example.test');
 
         $this->assertInstanceOf(DomainAvailability::class, $result);
-        $this->assertEquals('amazon.co.uk', $result->domain);
+        $this->assertEquals('example.test', $result->domain);
         $this->assertFalse($result->available);
         $this->assertCount(2, $result->terms);
         $this->assertInstanceOf(DomainAvailabilityTerm::class, $result->terms[0]);
@@ -101,23 +101,23 @@ class DomainRegistrationClientTest extends TestCase
     {
         $mock = new MockHandler([
             new Response(200, [], json_encode([
-                'data' => ['name' => 'example.co.uk'],
-                'meta' => ['location' => 'https://api.ukfast.io/registrar/v2/domains/example.co.uk'],
+                'data' => ['name' => 'example.test'],
+                'meta' => ['location' => 'https://api.example.com/registrar/v2/domains/example.test'],
             ])),
         ]);
         $client = new DomainRegistrationClient(new Guzzle(['handler' => HandlerStack::create($mock)]));
 
         $registration = new DomainRegistration([
-            'name' => 'example.co.uk',
+            'name' => 'example.test',
             'period' => 1,
         ]);
 
         $result = $client->register($registration);
 
         $this->assertInstanceOf(SelfResponse::class, $result);
-        $this->assertEquals('example.co.uk', $result->getId());
+        $this->assertEquals('example.test', $result->getId());
         $this->assertEquals(
-            'https://api.ukfast.io/registrar/v2/domains/example.co.uk',
+            'https://api.example.com/registrar/v2/domains/example.test',
             $result->getLocation()
         );
     }
@@ -125,13 +125,13 @@ class DomainRegistrationClientTest extends TestCase
     public function testToApiArrayOmitsNullValues()
     {
         $registration = new DomainRegistration([
-            'name' => 'example.co.uk',
+            'name' => 'example.test',
             'period' => 2,
         ]);
 
         $api = $registration->toApiArray();
 
-        $this->assertEquals(['name' => 'example.co.uk', 'period' => 2], $api);
+        $this->assertEquals(['name' => 'example.test', 'period' => 2], $api);
         $this->assertArrayNotHasKey('nameservers', $api);
         $this->assertArrayNotHasKey('renewal', $api);
         $this->assertArrayNotHasKey('registrant', $api);
@@ -147,7 +147,7 @@ class DomainRegistrationClientTest extends TestCase
         ]))->terms[0];
 
         $registration = new DomainRegistration([
-            'name' => 'example.co.uk',
+            'name' => 'example.test',
             'period' => 2,
             'price' => $term->priceToConfirm(true),
         ]);
@@ -158,7 +158,7 @@ class DomainRegistrationClientTest extends TestCase
     public function testToApiArraySerializesClientId()
     {
         $registration = new DomainRegistration([
-            'name' => 'example.co.uk',
+            'name' => 'example.test',
             'period' => 1,
             'clientId' => 18638,
         ]);
@@ -175,7 +175,7 @@ class DomainRegistrationClientTest extends TestCase
         ]);
 
         $registration = new DomainRegistration([
-            'name' => 'example.co.uk',
+            'name' => 'example.test',
             'period' => 1,
             'registrant' => $registrant,
         ]);
@@ -242,10 +242,10 @@ class DomainRegistrationClientTest extends TestCase
         $handler->push(Middleware::history($history));
         $client = new DomainRegistrationClient(new Guzzle(['handler' => $handler]));
 
-        $renewal = $client->getRenewal('edgeley.community');
+        $renewal = $client->getRenewal('example.test');
 
         $this->assertEquals('GET', $history[0]['request']->getMethod());
-        $this->assertEquals('v2/domains/edgeley.community/renewal', (string) $history[0]['request']->getUri());
+        $this->assertEquals('v2/domains/example.test/renewal', (string) $history[0]['request']->getUri());
         $this->assertInstanceOf(DomainRenewal::class, $renewal);
         $this->assertTrue($renewal->available);
         $this->assertCount(2, $renewal->terms);
@@ -258,14 +258,14 @@ class DomainRegistrationClientTest extends TestCase
     {
         $history = [];
         $handler = HandlerStack::create(new MockHandler([
-            new Response(200, [], json_encode(['data' => ['id' => 'edgeley.community'], 'meta' => []])),
+            new Response(200, [], json_encode(['data' => ['id' => 'example.test'], 'meta' => []])),
         ]));
         $handler->push(Middleware::history($history));
         $client = new DomainRegistrationClient(new Guzzle(['handler' => $handler]));
 
-        $this->assertTrue($client->renew('edgeley.community', 1, '36.75'));
+        $this->assertTrue($client->renew('example.test', 1, '36.75'));
         $this->assertEquals('POST', $history[0]['request']->getMethod());
-        $this->assertEquals('v2/domains/edgeley.community/renewal', (string) $history[0]['request']->getUri());
+        $this->assertEquals('v2/domains/example.test/renewal', (string) $history[0]['request']->getUri());
         $this->assertSame(
             ['period' => 1, 'price' => '36.75'],
             json_decode((string) $history[0]['request']->getBody(), true)

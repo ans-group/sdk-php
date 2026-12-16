@@ -74,13 +74,13 @@ class InvoiceQueryClientTest extends TestCase
                 'id' => 123
             ],
             'meta' => (object) [
-                'location' => 'https://api.ukfast.io/billing/v1/invoice-queries/123'
+                'location' => 'https://api.example.com/billing/v1/invoice-queries/123'
             ],
         ];
 
         $selfResponse = new SelfResponse($response);
 
         $this->assertEquals(123, $selfResponse->getId());
-        $this->assertEquals('https://api.ukfast.io/billing/v1/invoice-queries/123', $selfResponse->getLocation());
+        $this->assertEquals('https://api.example.com/billing/v1/invoice-queries/123', $selfResponse->getLocation());
     }
 }

@@ -20,40 +20,40 @@ class WhoisTest extends TestCase
     {
         return [
             [
-                'unsanitised' => 'http://foo.bar',
-                'sanitised' => 'foo.bar',
+                'unsanitised' => 'http://foo.example',
+                'sanitised' => 'foo.example',
             ],
             [
-                'unsanitised' => 'https://foo.bar',
-                'sanitised' => 'foo.bar',
+                'unsanitised' => 'https://foo.example',
+                'sanitised' => 'foo.example',
             ],
             [
-                'unsanitised' => 'http:/foo.bar',
-                'sanitised' => 'foo.bar',
+                'unsanitised' => 'http:/foo.example',
+                'sanitised' => 'foo.example',
             ],
             [
-                'unsanitised' => 'https:/foo.bar',
-                'sanitised' => 'foo.bar',
+                'unsanitised' => 'https:/foo.example',
+                'sanitised' => 'foo.example',
             ],
             [
-                'unsanitised' => 'foo.bar',
-                'sanitised' => 'foo.bar',
+                'unsanitised' => 'foo.example',
+                'sanitised' => 'foo.example',
             ],
             [
-                'unsanitised' => 'foo.bar .baz',
-                'sanitised' => 'foo.bar%20.baz',
+                'unsanitised' => 'foo.example .baz',
+                'sanitised' => 'foo.example%20.baz',
             ],
             [
-                'unsanitised' => 'http://foo.bar/',
-                'sanitised' => 'foo.bar',
+                'unsanitised' => 'http://foo.example/',
+                'sanitised' => 'foo.example',
             ],
             [
-                'unsanitised' => 'http://foo.bar ',
-                'sanitised' => 'foo.bar',
+                'unsanitised' => 'http://foo.example ',
+                'sanitised' => 'foo.example',
             ],
             [
-                'unsanitised' => 'http://foo.bar/',
-                'sanitised' => 'foo.bar',
+                'unsanitised' => 'http://foo.example/',
+                'sanitised' => 'foo.example',
             ],
         ];
     }
