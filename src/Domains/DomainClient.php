@@ -88,6 +88,21 @@ class DomainClient extends BaseClient
     }
 
     /**
+     * Clears a Domain's client assignment without changing other settings.
+     * Requires an API version that supports a null client ID.
+     *
+     * @param string $name
+     * @return bool
+     * @throws \GuzzleHttp\Exception\GuzzleException
+     */
+    public function clearClientAssignment($name)
+    {
+        $this->patch("v2/domains/$name", json_encode(['client' => ['id' => null]]));
+
+        return true;
+    }
+
+    /**
      * Gets whether WHOIS privacy can be enabled on a Domain now, and what it
      * costs for the rest of the registration term
      *

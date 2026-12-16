@@ -149,6 +149,19 @@ class DomainClientTest extends TestCase
         );
     }
 
+    public function testClearClientAssignmentSendsOnlyANullClientId()
+    {
+        $client = $this->client([new Response(200)]);
+
+        $this->assertTrue($client->clearClientAssignment('edgeley.community'));
+        $this->assertEquals('PATCH', $this->lastRequest()->getMethod());
+        $this->assertEquals('v2/domains/edgeley.community', (string) $this->lastRequest()->getUri());
+        $this->assertSame(
+            ['client' => ['id' => null]],
+            json_decode((string) $this->lastRequest()->getBody(), true)
+        );
+    }
+
     public function testDeleteByNameDeletesTheV2Domain()
     {
         $client = $this->client([new Response(204)]);

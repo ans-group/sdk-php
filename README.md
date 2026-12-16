@@ -45,6 +45,11 @@ foreach ($page->getItems() as $request) {
 }
 ```
 
+To remove a domain's client assignment without changing its other settings, use
+`$domains->clearClientAssignment('example.com')`. This requires the Domains API
+to support a null `client.id`. Setting `Domain::$clientId` to null in
+`DomainClient::update()` still omits the client field.
+
 
 Contributing
 ------------
