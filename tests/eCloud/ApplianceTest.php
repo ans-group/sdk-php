@@ -17,7 +17,7 @@ class ApplianceTest extends TestCase
             'name' => 'Wordpress',
             'logo_uri' => 'https://images.ukfast.co.uk/300x300_white.jpg',
             'description' => 'WordPress is open source',
-            'documentation_uri' => 'https://www.example.org',
+            'documentation_uri' => 'https://en-gb.wordpress.org',
             'publisher' => 'UKFast',
             'created_at' => '0000-00-00T00:00:00+00:00',
         ];
