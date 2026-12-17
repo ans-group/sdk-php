@@ -45,6 +45,38 @@ class DomainClient extends BaseClient
     }
 
     /**
+     * Gets registration statuses used by domains in the account
+     *
+     * @return string[]
+     * @throws \GuzzleHttp\Exception\GuzzleException
+     * @throws \UnexpectedValueException
+     */
+    public function getRegistrationStatuses()
+    {
+        $response = $this->request("GET", "v2/domain-statuses");
+        $body = $this->decodeJson($response->getBody()->getContents());
+
+        if (!isset($body->data) || !is_array($body->data)) {
+            throw new \UnexpectedValueException(
+                'Invalid domain status response: expected data to be an array of named statuses.'
+            );
+        }
+
+        $statuses = [];
+        foreach ($body->data as $item) {
+            if (!is_object($item) || !isset($item->name) || !is_string($item->name) || $item->name === '') {
+                throw new \UnexpectedValueException(
+                    'Invalid domain status response: each status must have a non-empty string name.'
+                );
+            }
+
+            $statuses[] = $item->name;
+        }
+
+        return $statuses;
+    }
+
+    /**
      * Gets an individual Domain
      *
      * @param string $name
