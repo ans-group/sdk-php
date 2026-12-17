@@ -11,6 +11,7 @@ use UKFast\SDK\Domains\Entities\DomainRegistrantAddress;
 use UKFast\SDK\Domains\Entities\DomainRegistrantCompany;
 use UKFast\SDK\Domains\Entities\DomainRegistrantContact;
 use UKFast\SDK\Domains\Entities\Nameserver;
+use UKFast\SDK\Exception\InvalidJsonException;
 
 class DomainClient extends BaseClient
 {
@@ -49,7 +50,7 @@ class DomainClient extends BaseClient
      *
      * @return string[]
      * @throws \GuzzleHttp\Exception\GuzzleException
-     * @throws \UnexpectedValueException
+     * @throws InvalidJsonException
      */
     public function getRegistrationStatuses()
     {
@@ -57,7 +58,7 @@ class DomainClient extends BaseClient
         $body = $this->decodeJson($response->getBody()->getContents());
 
         if (!isset($body->data) || !is_array($body->data)) {
-            throw new \UnexpectedValueException(
+            throw new InvalidJsonException(
                 'Invalid domain status response: expected data to be an array of named statuses.'
             );
         }
@@ -65,7 +66,7 @@ class DomainClient extends BaseClient
         $statuses = [];
         foreach ($body->data as $item) {
             if (!is_object($item) || !isset($item->name) || !is_string($item->name) || $item->name === '') {
-                throw new \UnexpectedValueException(
+                throw new InvalidJsonException(
                     'Invalid domain status response: each status must have a non-empty string name.'
                 );
             }

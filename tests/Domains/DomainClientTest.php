@@ -16,6 +16,7 @@ use UKFast\SDK\Domains\Entities\DomainRegistrantAddress;
 use UKFast\SDK\Domains\Entities\DomainRegistrantCompany;
 use UKFast\SDK\Domains\Entities\DomainRegistrantContact;
 use UKFast\SDK\Domains\Entities\Nameserver;
+use UKFast\SDK\Exception\InvalidJsonException;
 use UKFast\SDK\Exception\NotFoundException;
 
 class DomainClientTest extends TestCase
@@ -146,7 +147,7 @@ class DomainClientTest extends TestCase
             new Response(200, [], json_encode(['data' => [['name' => '']]])),
         ]);
 
-        $this->expectException(\UnexpectedValueException::class);
+        $this->expectException(InvalidJsonException::class);
         $client->getRegistrationStatuses();
     }
 
