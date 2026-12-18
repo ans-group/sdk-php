@@ -16,6 +16,8 @@ use UKFast\SDK\Domains\Entities\DomainRegistrantAddress;
 use UKFast\SDK\Domains\Entities\DomainRegistrantCompany;
 use UKFast\SDK\Domains\Entities\DomainRegistrantContact;
 use UKFast\SDK\Domains\Entities\Nameserver;
+use UKFast\SDK\Exception\InvalidJsonException;
+use UKFast\SDK\Exception\NotFoundException;
 
 class DomainClientTest extends TestCase
 {
@@ -109,6 +111,54 @@ class DomainClientTest extends TestCase
         $this->assertNotFalse(strpos((string) $this->lastRequest()->getUri(), 'per_page=49'));
         $this->assertInstanceOf(Domain::class, $page->getItems()[0]);
         $this->assertEquals('2027-11-25', $page->getItems()[0]->renewalAt);
+    }
+
+    public function testGetRegistrationStatusesReturnsTheAccountStatusNames()
+    {
+        $client = $this->client([
+            new Response(200, [], json_encode([
+                'data' => [
+                    ['name' => 'Registered until expiry date'],
+                    ['name' => 'Pending transfer'],
+                ],
+            ])),
+        ]);
+
+        $this->assertSame(
+            ['Registered until expiry date', 'Pending transfer'],
+            $client->getRegistrationStatuses()
+        );
+        $this->assertSame('GET', $this->lastRequest()->getMethod());
+        $this->assertSame('v2/domain-statuses', (string) $this->lastRequest()->getUri());
+    }
+
+    public function testGetRegistrationStatusesAllowsAnEmptyCollection()
+    {
+        $client = $this->client([
+            new Response(200, [], json_encode(['data' => []])),
+        ]);
+
+        $this->assertSame([], $client->getRegistrationStatuses());
+    }
+
+    public function testGetRegistrationStatusesRejectsMalformedItems()
+    {
+        $client = $this->client([
+            new Response(200, [], json_encode(['data' => [['name' => '']]])),
+        ]);
+
+        $this->expectException(InvalidJsonException::class);
+        $client->getRegistrationStatuses();
+    }
+
+    public function testGetRegistrationStatusesUsesTheStandardNotFoundException()
+    {
+        $client = $this->client([
+            new Response(404, [], json_encode(['errors' => []])),
+        ]);
+
+        $this->expectException(NotFoundException::class);
+        $client->getRegistrationStatuses();
     }
 
     public function testUpdateSendsOnlyAutoRenew()

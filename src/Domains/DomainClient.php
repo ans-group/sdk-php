@@ -11,6 +11,7 @@ use UKFast\SDK\Domains\Entities\DomainRegistrantAddress;
 use UKFast\SDK\Domains\Entities\DomainRegistrantCompany;
 use UKFast\SDK\Domains\Entities\DomainRegistrantContact;
 use UKFast\SDK\Domains\Entities\Nameserver;
+use UKFast\SDK\Exception\InvalidJsonException;
 
 class DomainClient extends BaseClient
 {
@@ -42,6 +43,38 @@ class DomainClient extends BaseClient
         });
 
         return $page;
+    }
+
+    /**
+     * Gets registration statuses used by domains in the account
+     *
+     * @return string[]
+     * @throws \GuzzleHttp\Exception\GuzzleException
+     * @throws InvalidJsonException
+     */
+    public function getRegistrationStatuses()
+    {
+        $response = $this->request("GET", "v2/domain-statuses");
+        $body = $this->decodeJson($response->getBody()->getContents());
+
+        if (!isset($body->data) || !is_array($body->data)) {
+            throw new InvalidJsonException(
+                'Invalid domain status response: expected data to be an array of named statuses.'
+            );
+        }
+
+        $statuses = [];
+        foreach ($body->data as $item) {
+            if (!is_object($item) || !isset($item->name) || !is_string($item->name) || $item->name === '') {
+                throw new InvalidJsonException(
+                    'Invalid domain status response: each status must have a non-empty string name.'
+                );
+            }
+
+            $statuses[] = $item->name;
+        }
+
+        return $statuses;
     }
 
     /**
